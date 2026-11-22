@@ -8,6 +8,9 @@
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-evopay--dun.vercel.app-c8f36a?style=for-the-badge&labelColor=11120f)](https://evopay-dun.vercel.app)
 [![Built with Gemini](https://img.shields.io/badge/Built%20with-Google%20Gemini-c8f36a?style=for-the-badge&labelColor=11120f)](#built-with-google-gemini)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-c8f36a?style=for-the-badge&labelColor=11120f)](https://fastapi.tiangolo.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-c8f36a?style=for-the-badge&labelColor=11120f)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-c8f36a?style=for-the-badge&labelColor=11120f)](LICENSE)
 
 ![EvoPay AI homepage](docs/screenshots/homepage.png)
 
