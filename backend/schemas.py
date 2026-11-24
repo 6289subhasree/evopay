@@ -1,45 +1,59 @@
+"""EvoPay API schema definitions.
+
+Defines Pydantic models for authentication, risk scoring, attack simulation,
+incident triage, and analytics payloads passed across subsystem boundaries.
+"""
+
 from pydantic import BaseModel
 from typing import Any
 
 
 class HealthResponse(BaseModel):
+    """Health check response schema."""
     status: str
     service: str
 
 
 class AuthRequest(BaseModel):
+    """User registration and authentication credentials."""
     email: str
     password: str
     display_name: str | None = None
 
 
 class UserResponse(BaseModel):
+    """Authenticated user profile representation."""
     id: str
     email: str
     display_name: str
 
 
 class ActionRequest(BaseModel):
+    """Generic action dispatch payload."""
     action: str
 
 
 class AttackGenerateRequest(BaseModel):
+    """Parameters for synthetic Red Team attack generation."""
     strategy: str = "Composite Attack"
     attack_type: str | None = None
     generation: int = 1
 
 
 class AttackEvolveRequest(BaseModel):
+    """Target attack identifier for genetic mutation."""
     attack_id: str
 
 
 class ThreatPatternRequest(BaseModel):
+    """Catalog item definition for emerging threat vectors."""
     name: str
     description: str
     severity: str = "MEDIUM"
 
 
 class InvestigationRequest(BaseModel):
+    """Contextual entity or transaction payload for automated deep-dive triage."""
     entity_id: str | None = None
     transaction_id: str | None = None
     transaction: dict[str, Any] | None = None
@@ -48,18 +62,22 @@ class InvestigationRequest(BaseModel):
 
 
 class SimulationStartRequest(BaseModel):
+    """Adversarial simulation execution parameters."""
     attack_id: str | None = None
 
 
 class DefenseAdaptRequest(BaseModel):
+    """Model adaptation trigger following confirmed defense blind spot."""
     pattern: str = "DEFENSE BLIND SPOT"
 
 
 class IncidentActionRequest(BaseModel):
+    """Incident status transition payload."""
     status: str
 
 
 class RiskAnalysisResponse(BaseModel):
+    """Composite 4-signal risk breakdown and policy recommendation."""
     risk_score: int
     classification: str
     signals: dict[str, Any]
@@ -68,6 +86,7 @@ class RiskAnalysisResponse(BaseModel):
 
 
 class InvestigatorResponse(BaseModel):
+    """Automated root-cause finding with supporting evidence."""
     finding: str
     evidence: list[str]
     risk: str
@@ -79,6 +98,7 @@ class InvestigatorResponse(BaseModel):
 
 
 class TransactionResponse(BaseModel):
+    """Payment transaction entity representation."""
     id: str
     customer_id: str
     merchant_id: str
@@ -93,6 +113,7 @@ class TransactionResponse(BaseModel):
 
 
 class IncidentResponse(BaseModel):
+    """Flagged fraud incident requiring analyst verification or intervention."""
     id: str
     title: str
     severity: str
@@ -106,6 +127,7 @@ class IncidentResponse(BaseModel):
 
 
 class AttackResponse(BaseModel):
+    """Synthetic attack campaign metadata and evasion efficacy."""
     id: str
     name: str
     severity: str
@@ -124,6 +146,7 @@ class AttackResponse(BaseModel):
 
 
 class SimulationResponse(BaseModel):
+    """Red vs. Blue Team simulation run progress and detection score."""
     id: str
     status: str
     stage: int
@@ -133,6 +156,7 @@ class SimulationResponse(BaseModel):
 
 
 class AnalyticsResponse(BaseModel):
+    """High-level platform telemetry and defensive performance metrics."""
     mean_detection_score: float | None
     false_positive_rate: float | None
     average_response_time: float | None
@@ -141,11 +165,13 @@ class AnalyticsResponse(BaseModel):
 
 
 class NetworkResponse(BaseModel):
+    """Graph structure containing nodes and shared link relationships."""
     nodes: list[dict[str, Any]]
     relationships: list[dict[str, Any]]
 
 
 class DefenseAdaptResponse(BaseModel):
+    """Defensive adaptation delta before and after rule hardening."""
     before_detection_score: float | None
     after_detection_score: float | None
     model_version: str | None
@@ -153,6 +179,7 @@ class DefenseAdaptResponse(BaseModel):
 
 
 class AuditEventResponse(BaseModel):
+    """Tamper-evident log entry for compliance and auditability."""
     id: int
     event_type: str
     entity_id: str
@@ -161,6 +188,7 @@ class AuditEventResponse(BaseModel):
 
 
 class ModelVersionResponse(BaseModel):
+    """Trained model snapshot and evaluation metrics."""
     id: int
     version: str
     training_samples: int
@@ -171,6 +199,7 @@ class ModelVersionResponse(BaseModel):
 
 
 class DashboardResponse(BaseModel):
+    """Aggregated dashboard telemetry payload for landing view."""
     metrics: dict[str, Any]
     transactions: list[TransactionResponse]
     incidents: list[IncidentResponse]

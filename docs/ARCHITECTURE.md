@@ -85,3 +85,71 @@ The platform does not rely solely on static historical datasets. The Red Team en
 - **Workspace Isolation**: Multi-tenant database records isolated by user workspace ID.
 - **CSRF Protection**: Token validation on all non-safe HTTP methods (POST, PUT, DELETE).
 - **Secrets Management**: API credentials and signing keys sourced exclusively through runtime environment variables or Google Secret Manager.
+
+---
+
+## 5. Subsystem Interfaces & Core Service Contracts
+
+The platform components communicate through explicit internal contracts:
+
+| Subsystem Module | Primary Service Class / Function | Key Input Contract | Output / Side Effect |
+|---|---|---|---|
+| `backend/services/risk_engine.py` | `evaluate_transaction_risk()` | Inbound transaction dict (amount, customer, merchant, device, location) | `RiskAnalysisResponse` (score 0–100, signal breakdowns, decision reasons) |
+| `backend/ml/predict.py` | `predict()` | Featurized 17-element numeric vector | ML fraud probability (`float` 0.0–1.0) via `HistGradientBoostingClassifier` |
+| `backend/services/attack_engine.py` | `generate_attack()`, `evolve_attack()` | Strategy name, generation count, parent attack ID | Mutated synthetic transactions, updated evasion score, incident record |
+| `backend/services/analyst.py` | `router.post("/chat")` | Natural language question + live transaction context | Grounded investigation brief / root-cause summary via Google Gemini |
+| `backend/services/investigator.py` | `investigate_transaction()` | Transaction ID, entity relationships | `InvestigatorResponse` (verdict, evidence list, recommended mitigations) |
+| `backend/database.py` | `get_connection()` | SQLite / PostgreSQL connection parameters | Thread-safe database connection context manager |
+
+---
+
+## 6. End-to-End Evaluation Data Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client as Web App / UPI Terminal
+    participant Gateway as Vercel Edge Proxy
+    participant Auth as Auth & Session Gate
+    participant Risk as Risk Scoring Engine
+    participant ML as ML & Graph Models
+    participant DB as Relational Store (SQLite/PG)
+    participant Analyst as Gemini Copilot
+
+    Client->>Gateway: POST /api/transactions/{id}/analyze
+    Gateway->>Auth: Forward with Session Cookie & CSRF Token
+    Auth->>Auth: Validate Argon2 Session & Workspace Scope
+    Auth->>Risk: Dispatch Transaction Payload
+    par Parallel Signal Extraction
+        Risk->>ML: HistGradientBoosting ML Score (35%)
+        Risk->>ML: Shared Device & Entity Graph (25%)
+        Risk->>ML: Isolation Forest Anomaly (20%)
+        Risk->>Risk: Velocity & Deviation Baseline (20%)
+    end
+    Risk->>Risk: Aggregate Weighted Score (0–100) & Classify
+    opt Threshold Exceeded (Score >= 81)
+        Risk->>DB: Auto-create Uncontained Incident
+    end
+    Risk->>DB: Persist Scored Transaction & Audit Event
+    Risk-->>Client: Return RiskAnalysisResponse
+    opt Analyst Explanatory Query
+        Client->>Analyst: POST /api/analyst/chat (Context + Query)
+        Analyst-->>Client: Grounded Plain-English Root Cause Brief
+    end
+```
+
+---
+
+## 7. Runtime Configuration & Environment Matrix
+
+| Variable | Scope | Default | Description |
+|---|---|---|---|
+| `DATABASE_URL` | Backend | `sqlite:///./evopay.db` | SQLAlchemy connection URI (supports SQLite & Cloud SQL PostgreSQL) |
+| `EVOPAY_DATABASE_PATH` | Backend | `./evopay.db` | Raw filesystem path for direct SQLite operations |
+| `GEMINI_API_KEY` | Backend | *(empty)* | Google AI Studio API key injected via Secret Manager |
+| `GEMINI_MODEL` | Backend | `gemini-3.5-flash-lite` | Active Gemini model variant for copilot explanations |
+| `CORS_ORIGINS` | Backend | `http://localhost:5173,...` | Allowed CORS origins for web application clients |
+| `PORT` | Backend | `8000` | HTTP port for Uvicorn process |
+| `EVOPAY_ENV` | Backend | `development` | Runtime environment mode (`development`, `staging`, `production`) |
+| `EVOPAY_SESSION_HOURS` | Backend | `12` | Session lifetime before re-authentication is required |
+| `VITE_API_URL` | Frontend | `http://127.0.0.1:8000/api` | Target API gateway address for frontend AJAX queries |

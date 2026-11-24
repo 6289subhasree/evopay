@@ -208,6 +208,60 @@ python -m pytest tests
 
 ---
 
+## Environment variables
+
+### Backend (`backend/.env` / Cloud Run)
+
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./evopay.db` | SQLAlchemy connection string (SQLite for dev, PostgreSQL for Cloud SQL) |
+| `EVOPAY_DATABASE_PATH` | `./evopay.db` | Raw SQLite database file path used by direct connection helpers |
+| `GEMINI_API_KEY` / `LLM_API_KEY` | *(empty)* | Google AI Studio API key for the Gemini fraud analyst copilot |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Active Gemini model variant for analyst summaries and investigations |
+| `CORS_ORIGINS` | `http://localhost:5173,...` | Comma-separated allowed origins for browser clients |
+| `PORT` | `8000` | Port on which FastAPI / Uvicorn server listens |
+| `EVOPAY_ENV` | `development` | Deployment environment flag (`development`, `staging`, `production`) |
+| `EVOPAY_SEED_DEMO_DATA` | `true` | Auto-seed starter entities (customers, merchants, devices, baseline transactions) |
+| `EVOPAY_SESSION_HOURS` | `12` | Analyst session cookie validity duration in hours |
+| `COOKIE_SECURE` | `false` | Force `Secure` flag on cookies (set `true` in production HTTPS) |
+| `COOKIE_SAMESITE` | `lax` | SameSite cookie attribute (`lax` or `none` for cross-site deployments) |
+
+### Frontend (`frontend/.env` / Vercel)
+
+| Variable | Default | Description |
+|---|---|---|
+| `VITE_API_URL` | `http://127.0.0.1:8000/api` | Base URL pointing to the FastAPI backend API |
+
+---
+
+## API reference
+
+| Method | Endpoint | Auth | Description |
+|---|---|:---:|---|
+| `GET` | `/api/health` | No | System health check and service status |
+| `POST` | `/api/auth/signup` | No | Register a new analyst account and establish a session |
+| `POST` | `/api/auth/login` | No | Authenticate with email/password; sets HttpOnly session & CSRF cookies |
+| `GET` | `/api/auth/me` | Yes | Retrieve the currently authenticated analyst profile |
+| `POST` | `/api/auth/logout` | Yes | Terminate session and invalidate session cookie |
+| `GET` | `/api/dashboard` | Yes | Aggregate workspace posture: volume, risk distribution, rupee value protected |
+| `GET` | `/api/transactions` | Yes | List scored payment transactions with pagination |
+| `GET` | `/api/transactions/{id}` | Yes | Fetch complete details for a specific transaction |
+| `GET` | `/api/transactions/{id}/risk` | Yes | Detailed 4-signal breakdown and decision justification for a transaction |
+| `POST` | `/api/transactions/{id}/analyze` | Yes | Trigger on-demand re-scoring and create incident if threshold exceeded |
+| `POST` | `/api/transactions/{id}/action` | Yes | Analyst workflow action (`ALLOW`, `BLOCK`, `FLAG`) with audit logging |
+| `GET` | `/api/attacks` | Yes | List active Red Team attack simulations and evasion rates |
+| `POST` | `/api/attacks/generate` | Yes | Generate a new synthetic attack campaign across 10 fraud vectors |
+| `POST` | `/api/attacks/evolve` | Yes | Mutate an existing attack vector to test defensive evasion |
+| `GET` | `/api/network` | Yes | 3D entity relationship graph nodes and links (mule rings & shared devices) |
+| `POST` | `/api/simulation/start` | Yes | Launch adversarial Red Team vs. Blue Team simulation run |
+| `GET` | `/api/incidents` | Yes | Triage queue of flagged and uncontained fraud incidents |
+| `POST` | `/api/incidents/{id}/action` | Yes | Update incident status (`INVESTIGATING`, `RESOLVED`, `DISMISSED`) |
+| `GET` | `/api/analytics` | Yes | Historical time-series metrics: FPR, precision, recall, evasion rate |
+| `GET` | `/api/audit` | Yes | Tamper-evident audit log of analyst actions and policy adjustments |
+| `POST` | `/api/analyst/chat` | Yes | Grounded Gemini Copilot investigation briefs and natural language Q&A |
+
+---
+
 ## Roadmap
 
 - Pilots on anonymised partner transaction streams

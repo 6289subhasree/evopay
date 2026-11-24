@@ -17,15 +17,26 @@ try:
     import starlette.routing
     _orig_router_init = starlette.routing.Router.__init__
     def _compat_router_init(self, *args, **kwargs):
-        for deprecated_kw in ("on_startup", "on_shutdown", "dependency_overrides_provider", "route_class", "deprecated", "include_in_schema"):
+        on_startup = kwargs.pop("on_startup", None)
+        on_shutdown = kwargs.pop("on_shutdown", None)
+        for deprecated_kw in ("dependency_overrides_provider", "route_class", "deprecated", "include_in_schema"):
             kwargs.pop(deprecated_kw, None)
-        return _orig_router_init(self, *args, **kwargs)
+        res = _orig_router_init(self, *args, **kwargs)
+        if not hasattr(self, "on_startup"):
+            self.on_startup = list(on_startup) if on_startup else []
+        if not hasattr(self, "on_shutdown"):
+            self.on_shutdown = list(on_shutdown) if on_shutdown else []
+        return res
     starlette.routing.Router.__init__ = _compat_router_init
 except Exception:
     pass
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+
+# Compatibility attribute for Starlette 0.38+ / 1.x middleware stack inspection
+if not hasattr(FastAPI, "max_body_size"):
+    FastAPI.max_body_size = None
 
 from database import create_db_and_tables, get_connection
 from schemas import (
